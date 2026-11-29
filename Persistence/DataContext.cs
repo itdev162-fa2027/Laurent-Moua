@@ -10,14 +10,14 @@ namespace Persistence
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
 
-        public string DbPath { get; }
+        public required string DbPath { get; set; }
 
-        public DataContext()
+
+        protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
-            var folder = Environment.SpecialFolder.LocalApplicationData;
-            var path = Environment.GetFolderPath(folder);
-            DbPath = System.IO.Path.Join(path, "weatherforecast.db");
+            options.UseSqlite($"Data Source={DbPath}");
         }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -29,7 +29,6 @@ namespace Persistence
               .HasForeignKey(oi => oi.OrderId)
               .OnDelete(DeleteBehavior.Cascade);
         }
-
 
 
     }

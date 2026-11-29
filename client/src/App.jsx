@@ -5,6 +5,9 @@ import ProductDetail from "./components/ProductDetail";
 import CartButton from "./components/Cart/CartButton";
 import Cart from "./components/Cart/Cart";
 import "./App.css";
+import Checkout from "./components/Checkout/Checkout";
+import OrderSuccess from "./components/Checkout/OrderSuccess";
+
 
 function App() {
   // Cart state, loaded from localStorage on the first render
@@ -113,6 +116,24 @@ function App() {
               path="/products/:id"
               element={<ProductDetail addToCart={addToCart} />}
             />
+          </Routes>
+                    <Routes>
+            <Route path="/" element={<ProductList />} />
+            <Route
+              path="/products/:id"
+              element={<ProductDetail addToCart={addToCart} />}
+            />
+            <Route
+              path="/checkout"
+              element={
+                <Checkout
+                  cartItems={cartItems}
+                  cartTotal={getCartTotal()}
+                  clearCart={clearCart}
+                />
+              }
+            />
+            <Route path="/order/success" element={<OrderSuccess />} />
           </Routes>
         </main>
 
