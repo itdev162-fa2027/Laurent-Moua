@@ -493,3 +493,11 @@ appsettings.Development.json
 
 /**/bin/
 /**/obj/
+
+# Development settings, which will hold secret keys later
+appsettings.Development.json
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
