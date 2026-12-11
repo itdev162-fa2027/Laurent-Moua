@@ -1,50 +1,49 @@
 import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { getOrderById } from "../../services/api";
+import { getOrderBySessionId } from "../../services/api";
 import "./OrderSuccess.css";
 
-function OrderSuccess() {
+function OrderSuccess({ clearCart }) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const orderId = searchParams.get("orderId");
-
   const [order, setOrder] = useState(null);
-  const [loading, setLoading] = useState(Boolean(orderId));
-  const [fetchError, setFetchError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!orderId) return;
+    const sessionId = searchParams.get("session_id");
 
-    let ignore = false;
+    if (!sessionId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError("No session ID found");
+      setLoading(false);
+      return;
+    }
 
     const fetchOrder = async () => {
       try {
-        const orderData = await getOrderById(orderId);
-        if (!ignore) {
-          setOrder(orderData);
-          setFetchError(null);
+        setLoading(true);
+        const orderData = await getOrderBySessionId(sessionId);
+        setOrder(orderData);
+
+        // Empty the cart once Stripe reports the order paid
+        if (orderData.status === 1) {
+          clearCart();
         }
+        setError(null);
       } catch (err) {
-        if (!ignore) {
-          setFetchError("Failed to load order details. Please contact support.");
-          console.error(err);
-        }
+        setError("Failed to load order details. Please contact support.");
+        console.error(err);
       } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+        setLoading(false);
       }
     };
 
     fetchOrder();
+  }, [searchParams, clearCart]);
 
-    return () => {
-      ignore = true;
-    };
-  }, [orderId]);
 
-  const error = !orderId ? "No order ID found" : fetchError;
-  const isLoading = Boolean(orderId) && loading;
+  const isLoading = !order && loading;
 
   if (isLoading) {
     return (
